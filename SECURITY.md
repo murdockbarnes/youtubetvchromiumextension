@@ -13,11 +13,7 @@ We currently provide active security updates and patches for the following versi
 
 # 🚨 Reporting a Vulnerability
 
-If you discover a security vulnerability, flaw, or potential exploit within this extension, please follow these steps to responsibly disclose it:
-
-1. **Keep it private:** Please do **not** open a public GitHub issue. This ensures malicious actors cannot exploit the vulnerability before a patch is released.
-2. **Contact the Developer:** Report the issue directly and privately by emailing **[Your Email Here]** (or contact Scott Allan directly).
-3. **Include details:** Please provide a clear description of the vulnerability, exact steps to reproduce it, and any relevant screenshots or logs.
+If you discover a security vulnerability, flaw, or potential exploit within this extension, head on to **Issues** tab and I'll check it as soon as possible.
 
 ### ⏳ What to Expect Next
 - We will prioritize your report and aim to acknowledge receipt within **48 hours**.

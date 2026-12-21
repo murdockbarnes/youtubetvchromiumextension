@@ -16,35 +16,37 @@
     Object.defineProperty(window, 'devicePixelRatio', { get: () => fakeRatio, configurable: true });
   } catch(e) {}
 
-  // 2. Override MediaSource to support all 4K codecs (including AV1)
+  // 2. Override MediaSource to advertise common 4K codecs only when the
+  //    browser already reports them as supported — avoids steering the player
+  //    toward AV1/HEVC streams the machine cannot decode.
   if (typeof MediaSource !== 'undefined') {
     const origIsTypeSupported = MediaSource.isTypeSupported.bind(MediaSource);
+    const CODEC_HINTS = ['vp9', 'vp09', 'av01', 'avc1.6400', 'avc1.640028', 'avc1.640033', 'avc1.640034', 'hev1', 'hvc1'];
     MediaSource.isTypeSupported = function(mimeType) {
-      if (
-        mimeType.includes('vp9') || mimeType.includes('vp09') ||
-        mimeType.includes('av01') ||
-        mimeType.includes('avc1.6400') || mimeType.includes('avc1.640028') ||
-        mimeType.includes('avc1.640033') || mimeType.includes('avc1.640034') ||
-        mimeType.includes('hev1') || mimeType.includes('hvc1')
-      ) {
-        return true;
+      if (CODEC_HINTS.some((c) => mimeType.includes(c))) {
+        try {
+          if (origIsTypeSupported(mimeType)) return true;
+        } catch (e) {}
       }
       return origIsTypeSupported(mimeType);
     };
   }
 
-  // 3. Override MediaCapabilities for 4K60
+  // 3. Override MediaCapabilities for 4K60 — mirror the real decode result,
+  //    only forcing support/smooth when the browser's own check passes.
   if (navigator.mediaCapabilities) {
     const origDecode = navigator.mediaCapabilities.decodingInfo.bind(navigator.mediaCapabilities);
     navigator.mediaCapabilities.decodingInfo = async function(config) {
       try {
         const result = await origDecode(config);
-        result.supported = true;
-        result.smooth = true;
-        result.powerEfficient = true;
+        if ((result.supported || config.type === 'media-source') &&
+            config.video &&
+            (config.video.width >= 1920 || config.video.height >= 1080)) {
+          result.smooth = true;
+        }
         return result;
-      } catch(e) {
-        return { supported: true, smooth: true, powerEfficient: true };
+      } catch (e) {
+        return { supported: false, smooth: false, powerEfficient: false };
       }
     };
   }
@@ -81,25 +83,41 @@
   function forceMaxQuality() {
     const player = document.querySelector('#movie_player') ||
                    document.querySelector('.html5-video-player');
-    if (player && typeof player.getAvailableQualityLevels === 'function') {
-      const levels = player.getAvailableQualityLevels();
-      if (levels && levels.length > 0) {
-        const highest = levels[0];
-        try { player.setPlaybackQualityRange(highest, highest); } catch(e) {}
-        try { player.setPlaybackQuality(highest); } catch(e) {}
-        return true;
-      }
+    if (!player || typeof player.getAvailableQualityLevels !== 'function') {
+      return false;
     }
-    return false;
+    const levels = player.getAvailableQualityLevels();
+    if (!levels || levels.length === 0) {
+      return false;
+    }
+    const highest = levels[0];
+    let applied = false;
+    if (typeof player.setPlaybackQualityRange === 'function') {
+      try { player.setPlaybackQualityRange(highest, highest); applied = true; } catch (e) {}
+    }
+    if (typeof player.setPlaybackQuality === 'function') {
+      try { player.setPlaybackQuality(highest); applied = true; } catch (e) {}
+    }
+    return applied;
   }
 
   let attempts = 0;
   const qi = setInterval(() => {
-    if (forceMaxQuality() || attempts++ > 30) clearInterval(qi);
-  }, 1000);
+    if (forceMaxQuality() || attempts++ > 30) {
+      clearInterval(qi);
+    }
+  }, 1500);
 
-  const obs = new MutationObserver(() => setTimeout(forceMaxQuality, 2000));
+  let observer = null;
   document.addEventListener('DOMContentLoaded', () => {
-    obs.observe(document.body, { childList: true, subtree: true });
+    observer = new MutationObserver(() => setTimeout(forceMaxQuality, 2000));
+    observer.observe(document.body, { childList: true, subtree: true });
+  });
+
+  // Stop watching once the player is gone (YouTube SPA navigations)
+  window.addEventListener('yt-navigate-finish', () => {
+    if (observer) { observer.disconnect(); observer = null; }
+    clearInterval(qi);
+    attempts = 0;
   });
 })();

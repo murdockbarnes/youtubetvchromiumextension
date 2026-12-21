@@ -85,8 +85,10 @@
 
   function pollGamepads() {
     const gamepads = navigator.getGamepads();
+    let anyConnected = false;
     for (const gp of gamepads) {
       if (!gp) continue;
+      anyConnected = true;
 
       for (let i = 0; i < gp.buttons.length; i++) {
         const pressed = gp.buttons[i].pressed;
@@ -110,7 +112,13 @@
 
       handleStick(gp);
     }
-    requestAnimationFrame(pollGamepads);
+
+    // Keep polling only while at least one controller is connected
+    if (anyConnected) {
+      requestAnimationFrame(pollGamepads);
+    } else {
+      polling = false;
+    }
   }
 
   let polling = false;
@@ -193,6 +201,9 @@
   window.addEventListener("gamepaddisconnected", (e) => {
     console.log("[YT TV Mode] Controller disconnected: " + e.gamepad.id);
     showToast(`${getFriendlyName(e.gamepad.id)} disconnected`, "\uD83C\uDFAE");
+    if (!navigator.getGamepads().some((g) => g !== null)) {
+      polling = false;
+    }
   });
 
   if (navigator.getGamepads().some((g) => g !== null)) startPolling();

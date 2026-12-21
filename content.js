@@ -40,7 +40,7 @@
         document.referrer.includes("/tv")
       ) {
         history.replaceState(null, "", "/tv");
-        location.replace("https://www.youtube.com/tv#/?env_forceFullAnimation=true");
+        location.replace(`${location.origin}/tv#/?env_forceFullAnimation=true`);
       }
     }
   });

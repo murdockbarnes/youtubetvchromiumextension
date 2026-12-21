@@ -48,7 +48,21 @@ chrome.runtime.onStartup.addListener(async () => {
   updateIcon(enabled);
 });
 
-chrome.runtime.onInstalled.addListener(async () => {
-  await chrome.storage.local.set({ enabled: true });
-  updateIcon(true);
+chrome.runtime.onInstalled.addListener(async (details) => {
+  if (details.reason === "install") {
+    await chrome.storage.local.set({ enabled: true });
+    updateIcon(true);
+  }
+});
+
+// Handle toggle requests from the popup
+chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if (message.type === "toggleRuleset") {
+    (async () => {
+      await updateRuleset(message.enabled);
+      updateIcon(message.enabled);
+    })();
+    sendResponse({ ok: true });
+    return true;
+  }
 });

@@ -1,5 +1,6 @@
 ﻿const fs = require('fs');
-const repo = 'C:/youtubetvchromiumextension';
+const path = require('path');
+const repo = path.resolve(__dirname);
 
 // 1. Revert rules.json
 const rulesFile = `${repo}/rules.json`;

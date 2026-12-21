@@ -23,23 +23,19 @@ body, html {
   background: #111 !important;
 }
 
-/* Remove Leanback focus borders/outlines */
-*:focus,
-*:focus-visible,
-*:focus-within,
-.focused,
-[focused],
+/* Keep focus visible for keyboard/remote navigation — only suppress the
+   heavy default outline on Leanback tile/control elements that already
+   show their own focus styling. */
 .ytlr-tile-renderer--focused,
 .ytlr-tile-renderer:focus,
 .ytlr-surface-button--focused,
 .ytlr-surface-button:focus,
-[class*="focused"],
-[class*="--focused"],
-[class*="button"]:focus {
-  outline: none !important;
-  box-shadow: none !important;
-  border-color: transparent !important;
-  -webkit-outline: none !important;
+[class*="ytlr-tile-renderer"]:focus,
+[class*="ytlr-surface-button"]:focus {
+  outline: 2px solid #ff0000 !important;
+  outline-offset: 2px !important;
+  box-shadow: 0 0 0 4px rgba(255, 0, 0, 0.3) !important;
+  border-color: #ff0000 !important;
 }
 
 /* Disable pointer cursor override — keep the TV feel */

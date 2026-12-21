@@ -13,7 +13,7 @@
       ]
     },
     "condition": {
-      "urlFilter": "||youtube.com/tv",
+      "urlFilter": "||youtube.com/tv*",
       "resourceTypes": [
         "main_frame",
         "sub_frame",
@@ -41,9 +41,9 @@
       ]
     },
     "condition": {
-      "urlFilter": "||youtube.com/api/*",
+      "urlFilter": "*://*.youtube.com/api/*",
       "initiatorDomains": [
-        "youtube.com"
+        "*.youtube.com"
       ],
       "resourceTypes": [
         "xmlhttprequest"

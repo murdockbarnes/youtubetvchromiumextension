@@ -50,7 +50,7 @@ function New-Icon {
     Write-Host "Created $Path (${Size}x${Size})"
 }
 
-$dir = "C:\Users\scott\.gemini\antigravity\scratch\youtube-tv-extension\icons"
+$dir = "$PSScriptRoot\icons"
 New-Icon -Size 16 -Path "$dir\icon16.png"
 New-Icon -Size 48 -Path "$dir\icon48.png"
 New-Icon -Size 128 -Path "$dir\icon128.png"
